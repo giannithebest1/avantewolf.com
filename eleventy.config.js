@@ -1,6 +1,5 @@
 export default function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("style.css");
-  eleventyConfig.addPassthroughCopy("Images");
 
   // Keep output files as filename.html instead of filename/index.html
   eleventyConfig.addGlobalData("permalink", () => {
