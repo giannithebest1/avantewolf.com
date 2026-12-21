@@ -17,5 +17,102 @@
         <p>&copy; 2026 Avante. All rights reserved.</p>
     </footer>
 
+<div id="lightbox" class="lightbox-overlay" aria-hidden="true" role="dialog" aria-label="Photo preview">
+    <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous photo">&lsaquo;</button>
+
+    <div class="lightbox-stage">
+        <button type="button" class="lightbox-close" aria-label="Close preview">&times;</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="">
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+        <div id="lightbox-counter" class="lightbox-counter"></div>
+    </div>
+
+    <button type="button" class="lightbox-nav lightbox-next" aria-label="Next photo">&rsaquo;</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    const prevBtn = lightbox.querySelector('.lightbox-prev');
+    const nextBtn = lightbox.querySelector('.lightbox-next');
+
+    const previewLinks = Array.from(
+        document.querySelectorAll('.gallery-grid a.gallery-item[href="#"]')
+    );
+    let currentIndex = -1;
+
+    const renderAt = (index) => {
+        if (!previewLinks.length) return;
+        currentIndex = (index + previewLinks.length) % previewLinks.length;
+
+        const link = previewLinks[currentIndex];
+        const img = link.querySelector('img');
+        const titleEl = link.querySelector('.gallery-title');
+        if (!img) return;
+
+        const titleText = titleEl ? titleEl.textContent.trim() : img.alt;
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt || titleText || 'Photo preview';
+        lightboxCaption.textContent = titleText || '';
+        lightboxCounter.textContent = `${currentIndex + 1} / ${previewLinks.length}`;
+
+        const hasMultiple = previewLinks.length > 1;
+        prevBtn.disabled = !hasMultiple;
+        nextBtn.disabled = !hasMultiple;
+    };
+
+    const openLightbox = (index) => {
+        renderAt(index);
+        lightbox.classList.add('active');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeLightbox = () => {
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxImg.src = '';
+        currentIndex = -1;
+        document.body.style.overflow = '';
+    };
+
+    previewLinks.forEach((link, idx) => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            openLightbox(idx);
+        });
+    });
+
+    prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderAt(currentIndex - 1);
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        renderAt(currentIndex + 1);
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            closeLightbox();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') renderAt(currentIndex - 1);
+        if (e.key === 'ArrowRight') renderAt(currentIndex + 1);
+    });
+});
+</script>
+
 </body>
 </html>
